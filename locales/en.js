@@ -65,7 +65,6 @@ window.LOCALES.en = {
   },
 
   dashboard: {
-    subtitle: 'QA Engineering Overview',
     metrics: {
       experience: 'Years Experience',
       activeRoles: 'Active Roles',
@@ -174,6 +173,7 @@ window.LOCALES.en = {
     mediumPriority: 'Medium priority',
     assignedTo: 'Assigned to Georgi Koleshanski',
     closedBadge: 'Closed',
+    stamp: 'Done',
     years2: '2 yrs',
     months2: '2 mos',
     inversoDesc: 'First invoicing platform with integrated AI in Bulgaria. Functional, performance, and security testing.',
@@ -383,7 +383,7 @@ window.LOCALES.en = {
     issued: 'Issued: October 2025',
     monthProgram: 'Month program',
     totalCredentials: 'Total credentials',
-    certified: 'Certified',
+    stamp: 'Passed',
     rowStatus: 'Certified',
     colCert: 'Certification',
     colIssuer: 'Issuer',
@@ -416,6 +416,26 @@ window.LOCALES.en = {
     softuniNote: 'Participated in live sessions, collaborative projects, peer reviews, and the IT Career Booster program.',
     schoolTitle: 'Secondary School Diploma - Mathematics and Computer Science',
     schoolDesc: 'Focused on Mathematics and Informatics. Built strong analytical and logical thinking skills that form the foundation of quality-driven software testing.'
+  },
+
+  hero: {
+    kicker: 'QA Engineer · Manual & Automation',
+    tagline: 'I find the bugs before your users do. Manual testing, Playwright automation, API checks and AI-powered QA tooling.',
+    contact: 'Get in touch',
+    replay: 'Replay test run',
+    termAria: 'Test run: 5 of 5 tests passed',
+    run: 'Running 5 tests using 1 worker',
+    t1: 'has 2+ years of hands-on QA experience',
+    t2: 'holds 12 verified certifications',
+    t3: 'automates UI & API tests with Playwright',
+    t4: 'builds QA tooling powered by AI',
+    t5: 'ships a live app on Google Play & App Store',
+    passed: '5 passed',
+    ready: 'ready to hire'
+  },
+
+  bug: {
+    found: "Bug found! You'd make a good QA 🐞"
   },
 
   loading: {

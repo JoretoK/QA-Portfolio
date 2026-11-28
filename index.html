@@ -17,6 +17,9 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <title data-i18n="meta.title">Georgi Koleshanski | QA Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@600;700;800&display=swap" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="app">
@@ -133,18 +136,39 @@
         <div class="view-inner">
           <nav class="breadcrumb" data-i18n-attr="aria-label:a11y.breadcrumb"><span data-i18n="common.brand"></span><span class="bc-sep" aria-hidden="true">/</span><span class="bc-current" data-i18n="nav.dashboard"></span></nav>
 
-          <div class="page-header">
-            <div class="ph-left">
-              <h1 class="page-title" data-i18n="nav.dashboard"></h1>
-              <p class="page-sub" data-i18n="dashboard.subtitle"></p>
-            </div>
-            <div class="ph-right">
+          <!-- Hero: name + a test run "about me" -->
+          <section class="hero" aria-labelledby="heroName">
+            <div class="hero-text">
               <span class="status-available">
                 <span class="avail-dot" aria-hidden="true"></span>
                 <span data-i18n="common.openToWork"></span>
               </span>
+              <p class="hero-kicker" data-i18n="hero.kicker"></p>
+              <h1 class="hero-name" id="heroName" data-i18n="common.name"></h1>
+              <p class="hero-tagline" data-i18n="hero.tagline"></p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" href="Georgi-Koleshanski-CV.pdf" download="Georgi-Koleshanski-CV.pdf" data-i18n-attr="href:nav.cvFile; download:nav.cvFile">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span data-i18n="nav.downloadCv"></span>
+                </a>
+                <a class="btn btn-ghost" href="mailto:joretok79@gmail.com">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  <span data-i18n="hero.contact"></span>
+                </a>
+              </div>
             </div>
-          </div>
+
+            <div class="terminal" role="img" data-i18n-attr="aria-label:hero.termAria">
+              <div class="term-bar" aria-hidden="true">
+                <span class="term-dots"><i></i><i></i><i></i></span>
+                <span class="term-title">georgi.spec.ts</span>
+                <button type="button" class="term-replay" id="termReplay" tabindex="-1" data-i18n-attr="title:hero.replay">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                </button>
+              </div>
+              <div class="term-body" id="termBody" aria-hidden="true"></div>
+            </div>
+          </section>
 
           <!-- Metric strip -->
           <div class="metric-strip">
@@ -517,7 +541,7 @@
               <div class="kc-cards">
 
                 <!-- GK-001 -->
-                <article class="issue-card" data-status="closed">
+                <article class="issue-card" data-status="closed" data-i18n-attr="data-stamp:board.stamp">
                   <div class="ic-top-row">
                     <div class="ic-meta">
                       <span class="ic-type-story" data-i18n-attr="aria-label:board.storyType; title:board.story"></span>
@@ -542,7 +566,7 @@
                 </article>
 
                 <!-- GK-002 -->
-                <article class="issue-card" data-status="closed">
+                <article class="issue-card" data-status="closed" data-i18n-attr="data-stamp:board.stamp">
                   <div class="ic-top-row">
                     <div class="ic-meta">
                       <span class="ic-type-story" data-i18n-attr="aria-label:board.storyType; title:board.story"></span>
@@ -567,7 +591,7 @@
                 </article>
 
                 <!-- GK-003 -->
-                <article class="issue-card" data-status="closed">
+                <article class="issue-card" data-status="closed" data-i18n-attr="data-stamp:board.stamp">
                   <div class="ic-top-row">
                     <div class="ic-meta">
                       <span class="ic-type-task" data-i18n-attr="aria-label:board.taskType; title:board.task"></span>
@@ -1115,7 +1139,7 @@
                   <div class="cfb-stat-num">12</div>
                   <div class="cfb-stat-lbl" data-i18n="certs.totalCredentials"></div>
                 </div>
-                <span class="badge-cert-lg" data-i18n="certs.certified"></span>
+                <span class="stamp stamp-lg" data-i18n="certs.stamp"></span>
               </div>
             </div>
           </div>

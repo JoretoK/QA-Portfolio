@@ -46,7 +46,10 @@ function switchView(viewId) {
   if (window.innerWidth < 1024) closeSidebar();
 
   // Trigger bar animations when view becomes visible (deferred until loading screen gone)
-  if (loadingComplete) requestAnimationFrame(() => animateBarsInView(targetView));
+  if (loadingComplete) requestAnimationFrame(() => {
+    animateBarsInView(targetView);
+    countUpInView(targetView);
+  });
 }
 
 // Wire up sidebar nav items
@@ -257,7 +260,212 @@ langBtns.forEach(btn => {
 document.addEventListener('i18n:change', e => {
   syncLangButtons(e.detail.lang);
   updateColumnCounts();
+  renderTerminalStatic();
 });
+
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============================================================
+   HERO TERMINAL - a Playwright-style test run "about me"
+   ============================================================ */
+const termBody   = document.getElementById('termBody');
+const termReplay = document.getElementById('termReplay');
+let   termRunId  = 0;
+
+const TERM_TESTS = [['t1', 210], ['t2', 140], ['t3', 320], ['t4', 260], ['t5', 180]];
+
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function termLines() {
+  const lines = [];
+  lines.push({ html: '<span class="t-dim">' + escHtml(i18n.t('hero.run')) + '</span>' });
+  lines.push({ html: '' });
+  TERM_TESTS.forEach(([key, ms]) => {
+    lines.push({
+      cls: 'tl-test',
+      html: '<span class="t-ok">✓</span>' + escHtml(i18n.t('hero.' + key)) + ' <span class="t-dim">(' + ms + 'ms)</span>'
+    });
+  });
+  lines.push({ html: '' });
+  lines.push({
+    html: '<span class="t-pass">' + escHtml(i18n.t('hero.passed')) + '</span> <span class="t-dim">(1.1s)</span>  ' +
+          '<span class="t-ready">' + escHtml(i18n.t('hero.ready')) + '</span><span class="t-cursor"></span>'
+  });
+  return lines;
+}
+
+const TERM_CMD = 'npx playwright test georgi.spec.ts';
+
+function termLine(line) {
+  const div = document.createElement('div');
+  div.className = 'tl' + (line.cls ? ' ' + line.cls : '');
+  div.innerHTML = line.html;
+  return div;
+}
+
+function termPromptLine(cmdText) {
+  return termLine({ html: '<span class="t-prompt">$</span> <span class="t-cmd">' + escHtml(cmdText) + '</span>' });
+}
+
+function renderTerminalStatic() {
+  if (!termBody) return;
+  termRunId++;
+  termBody.innerHTML = '';
+  termBody.appendChild(termPromptLine(TERM_CMD));
+  termLines().forEach(l => termBody.appendChild(termLine(l)));
+}
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function playTerminal() {
+  if (!termBody) return;
+  if (prefersReducedMotion) { renderTerminalStatic(); return; }
+
+  const id = ++termRunId;
+  termBody.innerHTML = '';
+
+  // Type the command
+  const prompt = termPromptLine('');
+  const cmdEl  = prompt.querySelector('.t-cmd');
+  const cursor = document.createElement('span');
+  cursor.className = 't-cursor';
+  prompt.appendChild(cursor);
+  termBody.appendChild(prompt);
+
+  await wait(350);
+  for (let i = 1; i <= TERM_CMD.length; i++) {
+    if (id !== termRunId) return;
+    cmdEl.textContent = TERM_CMD.slice(0, i);
+    await wait(28 + Math.random() * 30);
+  }
+  await wait(380);
+  if (id !== termRunId) return;
+  cursor.remove();
+
+  // Print the results line by line
+  const lines = termLines();
+  for (let i = 0; i < lines.length; i++) {
+    if (id !== termRunId) return;
+    termBody.appendChild(termLine(lines[i]));
+    await wait(lines[i].cls === 'tl-test' ? 260 : 160);
+  }
+}
+
+if (termBody) {
+  // Click anywhere in the terminal to skip the animation
+  termBody.addEventListener('click', () => renderTerminalStatic());
+  if (termReplay) termReplay.addEventListener('click', () => playTerminal());
+  renderTerminalStatic(); // content is there even before the run starts
+}
+
+/* ============================================================
+   COUNT-UP NUMBERS (metric cards, featured certificate)
+   Runs once per view, the first time it is shown.
+   ============================================================ */
+const countedViews = new Set();
+
+function countUpInView(container) {
+  if (!container || countedViews.has(container.id)) return;
+  countedViews.add(container.id);
+  if (prefersReducedMotion) return;
+
+  container.querySelectorAll('.metric-val, .cfb-stat-num').forEach(el => {
+    const m = el.textContent.trim().match(/^(\d+)(.*)$/);
+    if (!m) return;
+    const target = Number(m[1]);
+    const suffix = m[2];
+    if (target === 0) return;
+    const start = performance.now();
+    const dur   = 900;
+    const step  = now => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    el.textContent = '0' + suffix;
+    requestAnimationFrame(step);
+  });
+}
+
+/* ============================================================
+   BUG EASTER EGG
+   Every so often a small bug crawls across the screen.
+   Click it to "report" it.
+   ============================================================ */
+const BugHunt = (function () {
+  const SVG =
+    '<svg viewBox="0 0 32 32" aria-hidden="true">' +
+      '<g stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none">' +
+        '<path d="M10 13 5 10M9.5 18H4M10 23l-5 3M22 13l5-3M22.5 18H28M22 23l5 3M13.5 6.5 11.5 3M18.5 6.5l2-3.5"/>' +
+      '</g>' +
+      '<circle cx="16" cy="9.5" r="4" fill="currentColor"/>' +
+      '<ellipse cx="16" cy="19" rx="7.2" ry="9" fill="#e5484d"/>' +
+      '<path d="M16 10.5v17.4" stroke="#1b1f24" stroke-width="1.4"/>' +
+      '<g fill="#1b1f24"><circle cx="12.7" cy="15.5" r="1.7"/><circle cx="19.3" cy="15.5" r="1.7"/>' +
+      '<circle cx="12.9" cy="22" r="1.6"/><circle cx="19.1" cy="22" r="1.6"/></g>' +
+    '</svg>';
+
+  let caught = false;
+  let timer  = null;
+  let toastEl = null;
+
+  try { caught = sessionStorage.getItem('gk-bug') === '1'; } catch (e) {}
+
+  function showToast(text) {
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = text;
+    requestAnimationFrame(() => toastEl.classList.add('show'));
+    clearTimeout(toastEl._t);
+    toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 3600);
+  }
+
+  function spawn() {
+    if (caught || document.hidden || document.querySelector('.bug')) { schedule(45000); return; }
+
+    const bug = document.createElement('button');
+    bug.type = 'button';
+    bug.className = 'bug';
+    bug.tabIndex = -1;
+    bug.setAttribute('aria-hidden', 'true');
+    bug.style.setProperty('--bug-y', Math.round(30 + Math.random() * 55) + 'vh');
+    bug.style.setProperty('--bug-dur', Math.round(13 + Math.random() * 5) + 's');
+    bug.innerHTML = '<div class="bug-inner">' + SVG + '</div>';
+
+    bug.addEventListener('click', () => {
+      caught = true;
+      try { sessionStorage.setItem('gk-bug', '1'); } catch (e) {}
+      bug.classList.add('caught');
+      showToast(i18n.t('bug.found'));
+      setTimeout(() => bug.remove(), 600);
+    });
+    bug.addEventListener('animationend', e => {
+      if (e.animationName === 'bugCrawl') { bug.remove(); schedule(45000); }
+    });
+
+    document.body.appendChild(bug);
+  }
+
+  function schedule(ms) {
+    clearTimeout(timer);
+    if (!caught) timer = setTimeout(spawn, ms);
+  }
+
+  return {
+    start() {
+      if (prefersReducedMotion || caught) return;
+      schedule(15000);
+    }
+  };
+}());
 
 /* ============================================================
    INIT
@@ -266,22 +474,30 @@ syncLangButtons(i18n.getLanguage());
 updateColumnCounts();
 initFromHash();
 
-// Welcome screen: dismiss after delay, then animate bars in the active view
+// Runs once the welcome screen is gone
+function onAppReady() {
+  loadingComplete = true;
+  const active = document.querySelector('.view.view-active');
+  if (active) {
+    animateBarsInView(active);
+    countUpInView(active);
+  }
+  playTerminal();
+  BugHunt.start();
+}
+
+// Welcome screen: dismiss after delay, then start the view animations
 (function () {
   const ls = document.getElementById('loadingScreen');
   if (!ls) {
-    loadingComplete = true;
-    const active = document.querySelector('.view.view-active');
-    if (active) requestAnimationFrame(() => animateBarsInView(active));
+    requestAnimationFrame(onAppReady);
     return;
   }
   setTimeout(() => {
     ls.classList.add('ls-fade-out');
     ls.addEventListener('transitionend', () => {
       ls.style.display = 'none';
-      loadingComplete = true;
-      const active = document.querySelector('.view.view-active');
-      if (active) animateBarsInView(active);
+      onAppReady();
     }, { once: true });
   }, 1300);
 }());
