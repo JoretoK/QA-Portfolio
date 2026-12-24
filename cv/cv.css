@@ -1,12 +1,16 @@
 @page{size:A4;margin:11mm 14mm}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:9.2pt/1.32 "Segoe UI",Arial,sans-serif;color:#1f2430}
+body{font:9.6pt/1.38 "Segoe UI",Arial,sans-serif;color:#1f2430}
 h1{font-size:20pt;line-height:1.15}
 .role{font-size:11pt;font-weight:600;color:#1d4f91}
 .contact{margin-top:3pt;color:#444b5a;font-size:8.8pt}
 a{color:inherit;text-decoration:none}
-h2{font-size:10pt;color:#1d3b6e;border-bottom:1pt solid #1d3b6e;margin:7pt 0 3pt;padding-bottom:1pt;break-after:avoid}
+h2{font-size:10pt;color:#1d3b6e;border-bottom:1pt solid #1d3b6e;margin:9pt 0 4pt;padding-bottom:1pt;break-after:avoid}
 h3{font-size:9.8pt;margin-top:5pt;break-after:avoid}
 .meta{color:#4d5566;font-size:8.8pt}
 ul{padding-left:12pt;margin-top:1.5pt}
 li{margin-bottom:1.2pt;break-inside:avoid}
+header{display:flex;gap:14pt;align-items:center}
+header img{width:88pt;height:88pt;border-radius:50%;object-fit:cover;flex:none}
+.e{break-inside:avoid}
+.certs{display:grid;grid-template-columns:1fr 1fr;gap:2pt 14pt}
