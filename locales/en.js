@@ -176,7 +176,7 @@ window.LOCALES.en = {
     stamp: 'Done',
     years2: '2 yrs',
     months2: '2 mos',
-    inversoDesc: 'First invoicing platform with integrated AI in Bulgaria. Functional, performance, and security testing.',
+    inversoDesc: 'First invoicing platform with integrated AI in Bulgaria. Manual, functional, and API testing.',
     voidwebDesc: 'Comprehensive testing methodologies across multiple projects and testing domains.',
     systeraDesc: 'Implementation and maintenance of electronic surveillance systems.',
     tags: {
